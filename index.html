@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Undangan</title>
+  </head>
+  <body>
+    <h2 id="welcome"></h2>
+    <form id="userForm">
+      <input type="text" id="nama" readonly />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="number" id="no_hp" placeholder="No. HP" required />
+      <button type="submit">Kirim</button>
+    </form>
+
+    <script type="module">
+      // Ambil parameter dari URL
+      const path = window.location.pathname.replace("/", "");
+      document.getElementById("welcome").textContent = `Selamat datang, ${
+        path || "Tamu"
+      }`;
+      document.getElementById("nama").value = path || "Tamu";
+
+      // Import Firebase SDK modular
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getFirestore,
+        setDoc,
+        doc,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyBBavgcFZ3xcNNTw78r_wRrwAPEeDcfEZ4",
+        authDomain: "undangan-9e180.firebaseapp.com",
+        projectId: "undangan-9e180",
+        storageBucket: "undangan-9e180.firebasestorage.app",
+        messagingSenderId: "48846336167",
+        appId: "1:48846336167:web:a8cbb80c92bf77594aab82",
+        measurementId: "G-L2ZQKCWWZH",
+      };
+
+      // Inisialisasi Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // Event submit
+      document
+        .getElementById("userForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const nama = document.getElementById("nama").value;
+          const email = document.getElementById("email").value;
+          const no_hp = document.getElementById("no_hp").value;
+
+          try {
+            // Simpan data ke document dengan ID = nama user di URL
+            await setDoc(doc(db, "users", nama), {
+              email,
+              no_hp,
+              tanggal: new Date(),
+            });
+            alert("Data berhasil disimpan!");
+            e.target.reset();
+          } catch (err) {
+            alert("Gagal menyimpan data: " + err);
+          }
+        });
+    </script>
+  </body>
+</html>
